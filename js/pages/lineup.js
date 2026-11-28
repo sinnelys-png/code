@@ -219,25 +219,57 @@
                 row.scrollLeft += delta * (e.deltaMode === 1 ? 32 : 1);
             }, { passive: false });
 
+            // инерция: отпустили на ходу — ряд проезжает ещё немного и плавно останавливается
+            // (пальцем ряд листается сам браузер — у него инерция своя)
+            let glide = 0;
+            const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+            const startGlide = (row, v) => {                  // v — скорость, px/мс (вправо по ряду — плюс)
+                stopGlide();
+                let last = performance.now();
+                const step = (now) => {
+                    const dt = Math.min(40, now - last);
+                    last = now;
+                    const before = row.scrollLeft;
+                    row.scrollLeft += v * dt;
+                    v *= Math.pow(0.9, dt / 16);              // затухание: проезжает ~160 мс скорости
+                    if (Math.abs(v) < 0.02 || row.scrollLeft === before) { glide = 0; return; }   // остановился или упёрся в край
+                    glide = requestAnimationFrame(step);
+                };
+                glide = requestAnimationFrame(step);
+            };
+            body.addEventListener('wheel', stopGlide, { passive: true });
+
             let drag = null;
             body.addEventListener('pointerdown', (e) => {
+                stopGlide();
                 const row = rowOf(e.target);
                 if (!row || e.pointerType !== 'mouse' || e.button !== 0) return;
-                drag = { row, x: e.clientX, left: row.scrollLeft, moved: false };
+                drag = { row, x: e.clientX, left: row.scrollLeft, moved: false, track: [{ t: performance.now(), x: e.clientX }] };
             });
             window.addEventListener('pointermove', (e) => {
                 if (!drag) return;
                 const dx = e.clientX - drag.x;
                 if (!drag.moved && Math.abs(dx) > 4) { drag.moved = true; drag.row.classList.add('is-dragging'); }
                 if (drag.moved) drag.row.scrollLeft = drag.left - dx;
+                // последние ~100 мс движения — по ним скорость в момент отпускания
+                const now = performance.now();
+                drag.track.push({ t: now, x: e.clientX });
+                while (drag.track.length > 2 && now - drag.track[0].t > 100) drag.track.shift();
             });
             window.addEventListener('pointerup', () => {
                 if (!drag) return;
-                const moved = drag.moved;
-                drag.row.classList.remove('is-dragging');
+                const { moved, row, track } = drag;
+                row.classList.remove('is-dragging');
                 drag = null;
-                // после перетаскивания отпускание не открывает анкету
-                if (moved) window.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+                if (moved) {
+                    // скорость — по последним 100 мс; если мышь перед отпусканием остановилась — без инерции
+                    const a = track[0], b = track[track.length - 1];
+                    const fresh = performance.now() - b.t < 60;
+                    const v = fresh && b.t > a.t ? -(b.x - a.x) / (b.t - a.t) : 0;
+                    if (Math.abs(v) > 0.1) startGlide(row, Math.max(-2.5, Math.min(2.5, v)));   // не больше 2.5 px/мс — «чуть дальше», а не улёт
+                    // после перетаскивания отпускание не открывает анкету
+                    window.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+                }
             });
             render(root, d);
         },

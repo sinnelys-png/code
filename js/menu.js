@@ -20,7 +20,8 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const tabOf = (x) => (Array.isArray(x[2]) && x[2].length ? x[2] : null);
 
-    const top = ([href, title], i) => `<a class="nav-top" href="${esc(href)}" data-rib="${i}">${esc(title)}</a>`;
+    // ✦ в названии пункта — маленькая звёздочка, как разделители в шапке
+    const top = ([href, title], i) => `<a class="nav-top" href="${esc(href)}" data-rib="${i}">${esc(title).replace(/\s*✦\s*/g, '<span class="nav-top-star" aria-hidden="true">✦</span>')}</a>`;
     const join = (list, from) => list.map((x, k) => top(x, from + k)).join('<span class="star-separator">✦</span>');
     const half = Math.ceil(items.length / 2);
     left.innerHTML = join(items.slice(0, half), 0);
@@ -68,17 +69,17 @@
     }
 
     // внутренняя обводка ленты: по бокам и вдоль острия внизу, на одном отступе от края
-    // (острие — 1.4rem, как в clip-path у .nav-rib-body; полоса 7px, от края 6px;
-    //  на узком экране — 1.5px, как тонкая вторая полоска шапки, от края 5px)
+    // (острие — 1.4rem, как в clip-path у .nav-rib-body; линия 1.5px — как тонкая вторая
+    //  полоска шапки, от края 6px, на узком экране — 5px)
     const narrow = window.matchMedia('(max-width: 768px)');
     function outline(body) {
         const svg = body.querySelector('.nav-rib-edge');
         const W = body.offsetWidth, H = body.offsetHeight;
         if (!svg || !W || !H) return;
         const T = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.4;
-        const sw = narrow.matches ? 1.5 : 7;
+        const sw = 1.5;
         svg.querySelector('path').style.strokeWidth = String(sw);
-        const d = (narrow.matches ? 5 : 6) + sw / 2;      // середина полосы — от края
+        const d = (narrow.matches ? 5 : 6) + sw / 2;      // середина линии — от края
         const s = T / (W / 2);                            // наклон краёв острия
         const k = d * Math.sqrt(1 + s * s);               // на столько выше проходит параллельная линия
         const yL = H - T + s * d - k, yTip = H - k;

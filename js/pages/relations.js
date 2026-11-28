@@ -460,6 +460,7 @@
                 <svg class="rg-hot-svg" viewBox="${state.view.join(' ')}"><g></g></svg>
             </div>`).join(''));
         stage.dispatchEvent(new Event('rg:redraw'));
+        setView();
         root.querySelector('.rg-details').innerHTML = detailsHTML();
         updateCounts();
         // «показать всех» — в углу графа, когда выбран персонаж или стоит фильтр по именам
@@ -472,9 +473,15 @@
     }
 
     // масштаб и сдвиг — через viewBox
+    // самое дальнее — исходный вид, весь круг на экране: дальше не отдаляется,
+    // и в нём схему не сдвинуть (сдвигать имеет смысл, только когда приблизили)
+    const HOME = [-500, -500, 1000, 1000];
+    const atHome = () => state.view[2] >= HOME[2] - 0.5;
+
     function zoom(factor, cx, cy) {
         const [x, y, w, h] = state.view;
-        const nw = Math.min(1400, Math.max(250, w * factor)), nh = nw * h / w;
+        const nw = Math.min(HOME[2], Math.max(250, w * factor)), nh = nw * h / w;
+        if (nw >= HOME[2]) { state.view = [...HOME]; setView(); return; }       // отдалили до конца — исходный вид
         const px = cx == null ? x + w / 2 : cx, py = cy == null ? y + h / 2 : cy;
         state.view = [px - (px - x) * nw / w, py - (py - y) * nh / h, nw, nh];
         setView();
@@ -482,6 +489,12 @@
 
     function setView() {
         root.querySelectorAll('.rg-stage svg').forEach(svg => svg.setAttribute('viewBox', state.view.join(' ')));
+        // в исходном виде схема не двигается, а «отдалить» некуда
+        const home = atHome();
+        const stage = root.querySelector('.rg-stage');
+        if (stage) stage.classList.toggle('is-home', home);
+        const out = root.querySelector('[data-zoom="out"]');
+        if (out) out.disabled = home;
     }
 
     function bind() {
@@ -565,7 +578,8 @@
             if (!drag) return;
             const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
             if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-            if (!drag.moved) { drag.moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('is-dragging'); }
+            if (!drag.moved) { drag.moved = true; stage.setPointerCapture(e.pointerId); if (!atHome()) stage.classList.add('is-dragging'); }
+            if (atHome()) return;                       // в исходном виде схема не двигается
             const r = drag.svg.getBoundingClientRect();
             const [x, y, w, h] = drag.view;
             state.view = [x - dx / r.width * w, y - dy / r.height * h, w, h];

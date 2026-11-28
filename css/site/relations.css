@@ -229,6 +229,12 @@
     cursor: grab;
 }
 
+/* исходный вид (самый дальний): схему не двигают — обычный указатель, палец листает страницу */
+.rg-stage.is-home {
+    cursor: default;
+    touch-action: auto;
+}
+
 .rg-stage.is-dragging {
     cursor: grabbing;
 }
@@ -379,6 +385,12 @@
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+.rg-zoom button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
 }
 
 .rg-zoom button:hover,
