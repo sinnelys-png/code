@@ -1645,3 +1645,88 @@ html.pc-open .main-scroll-viewport {
         height: 7rem;
     }
 }
+
+/* ---- телефон: мелкий текст не меньше 11–12px ----
+   Корень шрифта на узком экране уменьшается до 10px (css/main.css), и подписи в 0.6–0.75rem
+   становились 6–7px. Здесь — нижний предел; на компьютере всё как было. */
+@media (max-width: 768px) {
+    .pc-k {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-fac {
+        font-size: max(0.82rem, 11px);
+    }
+
+    .pc-search .pc-search-input {
+        font-size: max(0.8rem, 11px);
+    }
+
+    .pc-search-meta {
+        font-size: max(0.78rem, 11px);
+    }
+
+    .pc-archive-link {
+        font-size: max(0.72rem, 11px);
+    }
+
+    .pc-deck-side {
+        font-size: max(1.05rem, 12px);
+    }
+
+    .pc-deck-count {
+        font-size: max(0.7rem, 11px);
+    }
+
+    .pc-sort-btn {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-chunk-tab {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-tab-own {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-tab {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-big-fac {
+        font-size: max(0.88rem, 12px);
+    }
+
+    .pc-stat .pc-v {
+        font-size: max(0.92rem, 12px);
+    }
+
+    .pc-room-pop {
+        font-size: max(0.78rem, 11px);
+    }
+
+    .pc-interaction {
+        font-size: max(0.85rem, 12px);
+    }
+
+    .pc-section-title {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-subtitle {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pc-text p {
+        font-size: max(0.9rem, 12px);
+    }
+
+    .pc-facts {
+        font-size: max(0.9rem, 12px);
+    }
+
+    .pc-morph-tab {
+        font-size: max(0.75rem, 11px);
+    }
+}

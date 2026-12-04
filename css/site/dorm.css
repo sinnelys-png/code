@@ -323,3 +323,24 @@
 .dm-to-uni:focus-visible {
     color: var(--hi);
 }
+
+/* ---- телефон: мелкий текст не меньше 11–12px ----
+   Корень шрифта на узком экране уменьшается до 10px (css/main.css), и подписи в 0.6–0.75rem
+   становились 6–7px. Здесь — нижний предел; на компьютере всё как было. */
+@media (max-width: 768px) {
+    .dm-pop-kind {
+        font-size: max(0.7rem, 11px);
+    }
+
+    .dm-pop .dm-room-title {
+        font-size: max(0.8rem, 11px);
+    }
+
+    .dm-legend {
+        font-size: max(0.8rem, 11px);
+    }
+
+    .dm-to-uni {
+        font-size: max(0.85rem, 12px);
+    }
+}

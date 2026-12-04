@@ -198,3 +198,24 @@
         height: 4.5rem;
     }
 }
+
+/* ---- телефон: мелкий текст не меньше 11–12px ----
+   Корень шрифта на узком экране уменьшается до 10px (css/main.css), и подписи в 0.6–0.75rem
+   становились 6–7px. Здесь — нижний предел; на компьютере всё как было. */
+@media (max-width: 768px) {
+    .pl-back {
+        font-size: max(0.85rem, 12px);
+    }
+
+    .pl-status {
+        font-size: max(0.75rem, 11px);
+    }
+
+    .pl-row {
+        font-size: max(0.9rem, 12px);
+    }
+
+    .pl-link {
+        font-size: max(0.9rem, 12px);
+    }
+}

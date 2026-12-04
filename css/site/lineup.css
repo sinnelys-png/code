@@ -201,7 +201,7 @@
 
     .lu-person {
         --ava-w: 2.3rem;
-        width: 3.6rem;
+        width: max(3.6rem, 50px);           /* имя шрифтом 11px должно помещаться */
     }
 }
 
@@ -214,4 +214,30 @@
     font-weight: normal;
     font-size: 0.85rem;
     color: var(--text-80);
+}
+
+/* ---- телефон: мелкий текст не меньше 11–12px ----
+   Корень шрифта на узком экране уменьшается до 10px (css/main.css), и подписи в 0.6–0.75rem
+   становились 6–7px. Здесь — нижний предел; на компьютере всё как было. */
+@media (max-width: 768px) {
+    .lu-mark span {
+        font-size: max(0.7rem, 11px);
+    }
+
+    .lu-cm {
+        font-size: max(0.7rem, 11px);
+    }
+
+    .lu-name {
+        font-size: max(0.72rem, 11px);
+    }
+
+    .lu-note,
+    .lu-empty {
+        font-size: max(0.8rem, 11px);
+    }
+
+    .dm-room-title {
+        font-size: max(0.85rem, 12px);
+    }
 }
